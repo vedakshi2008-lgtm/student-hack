@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title> Student Finance Manager</title>
+
+  <!-- Chart.js CDN for the mini predictive chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#0f1724;
+      --accent:#4f46e5;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#eef2ff 0%, #f6f8fb 100%);
+      color:#0b1220;
+      padding:28px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:28px;
+      align-items:start;
+    }
+
+    @media (max-width:920px){
+      .container{ grid-template-columns: 1fr; padding:0 12px; }
+    }
+
+    .card{
+      background: white;
+      border-radius:14px;
+      box-shadow: 0 8px 30px rgba(9,18,37,0.06);
+      padding:22px;
+      overflow:hidden;
+    }
+
+    .header{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+
+    .badge{
+      width:56px;
+      height:56px;
+      display:inline-grid;
+      place-items:center;
+      border-radius:10px;
+      background: linear-gradient(135deg,var(--accent), #06b6d4);
+      color:white;
+      font-weight:700;
+      font-size:18px;
+    }
+
+    h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:0.2px;
+    }
+
+    .meta{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .problem-body{
+      margin-top:18px;
+      line-height:1.55;
+      color:#0b1220;
+      font-size:15px;
+    }
+
+    .features{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+
+    .pill{
+      background:var(--glass);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:13px;
+      color:#0b1220;
+      border:1px solid rgba(11,18,32,0.04);
+    }
+
+    .actions{
+      margin-top:20px;
+      display:flex;
+      gap:12px;
+    }
+
+    .btn{
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+    }
+
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent), #06b6d4);
+      color:white;
+      box-shadow:0 6px 20px rgba(79,70,229,0.14);
+    }
+
+    .btn-ghost{
+      background:transparent;
+      border:1px solid rgba(11,18,32,0.06);
+      color:#0b1220;
+    }
+
+    /* right column: dashboard */
+    .dash{
+      background: linear-gradient(180deg,#0b1220 0%, #071126 100%);
+      color:white;
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 12px 36px rgba(3,7,18,0.45);
+    }
+
+    .dash h2{ margin:0; font-size:16px; }
+    .dash .sub{ color:rgba(255,255,255,0.72); font-size:13px; margin-top:6px; }
+
+    .stats{
+      display:flex;
+      gap:12px;
+      margin-top:14px;
+      align-items:center;
+    }
+    .stat{
+      background: rgba(255,255,255,0.04);
+      padding:10px;
+      border-radius:10px;
+      text-align:center;
+      min-width:110px;
+    }
+    .stat .num{ font-weight:700; font-size:16px; }
+    .stat .lbl{ font-size:12px; color:rgba(255,255,255,0.75); margin-top:6px; }
+
+    canvas{ display:block; max-width:100%; margin-top:14px; background:transparent; border-radius:8px; }
+
+    footer.note{
+      margin-top:12px;
+      color:rgba(255,255,255,0.65);
+      font-size:12px;
+    }
+
+    /* small accessibility focus */
+    .btn:focus, a:focus { outline:3px solid rgba(79,70,229,0.16); outline-offset:3px; }
+  </style>
+</head>
+<body>
+  <main class="container" aria-labelledby="page-title">
+    <section class="card" aria-labelledby="problem-title">
+      <div class="header">
+        <div class="badge" aria-hidden="true">4</div>
+        <div>
+          <h1 id="problem-title">Problem 4 — Student Finance Manager</h1>
+          <div class="meta">AI-THON 2K25 • Deliverable: Web app + predictive analytics dashboard</div>
+        </div>
+      </div>
+
+      <div class="problem-body" role="article" aria-label="Problem description">
+        <p><strong>Goal:</strong> Build an AI financial tool for students with automated expense categorization, predictive spending analysis, goal tracking, and budget alerts. Deliver a web app with a predictive analytics dashboard that helps students plan and manage money.</p>
+
+        <div class="features" aria-hidden="false">
+          <span class="pill">Automated expense categorization</span>
+          <span class="pill">Predictive spending analysis</span>
+          <span class="pill">Goal tracking & reminders</span>
+          <span class="pill">Budget alerts & notifications</span>
+          <span class="pill">Visual analytics dashboard</span>
+          <span class="pill">Export / CSV & privacy-first</span>
+        </div>
+
+        <div class="actions" role="toolbar" aria-label="Problem actions">
+          <button class="btn btn-primary" id="startBtn">Start project</button>
+          <button class="btn btn-ghost" id="specBtn">Download spec (PDF)</button>
+        </div>
+
+        <div style="margin-top:16px; font-size:13px; color:#334155;">
+          <strong>Suggested tech</strong>: Node/Flask backend, React/Vue frontend, ML model for categorization (fine-tuned classifier), time-series forecasting (ARIMA / LightGBM / Prophet / LSTM), and Chart.js / D3 for visualization.
+        </div>
+      </div>
+    </section>
+
+    <aside class="dash" aria-labelledby="dashboard-title">
+      <h2 id="dashboard-title">Mini Predictive Dashboard (Demo)</h2>
+      <div class="sub">Projected monthly spending & current budget health</div>
+
+      <div class="stats" role="list" aria-label="Quick stats">
+        <div class="stat" role="listitem">
+          <div class="num" id="spendNow">₹12,400</div>
+          <div class="lbl">This month spent</div>
+        </div>
+        <div class="stat" role="listitem">
+          <div class="num" id="predNext">₹15,200</div>
+          <div class="lbl">Predicted next month</div>
+        </div>
+        <div class="stat" role="listitem">
+          <div class="num" id="budgetLeft">₹8,600</div>
+          <div class="lbl">Budget left</div>
+        </div>
+      </div>
+
+      <canvas id="predictChart" width="400" height="220" aria-label="Spending projection chart" role="img"></canvas>
+
+      <footer class="note" aria-hidden="false">
+        This is a demo chart. Real entry would come from user transaction data + forecasting model.
+      </footer>
+    </aside>
+  </main>
+
+  <script>
+    // Tiny interactive wiring for the buttons
+    document.getElementById('startBtn').addEventListener('click', () => {
+      alert('Great — you chose Problem 4: Student Finance Manager. Next: scaffold frontend + backend, define data schema, and prepare sample transactions.');
+    });
+
+    document.getElementById('specBtn').addEventListener('click', () => {
+      // simple client-side download of a short spec (could be expanded to real PDF server-side)
+      const spec = [
+        "Student Finance Manager — Mini Spec",
+        "",
+        "Features:",
+        "- Expense ingestion (manual + card/CSV)",
+        "- Auto categorization (model + rules)",
+        "- Time-series forecasting for spending",
+        "- Budget creation + threshold alerts",
+        "- Progress/goals dashboard",
+        "- Export & privacy controls",
+        "",
+        "Deliverable: A responsive web app with a predictive analytics dashboard."
+      ].join('\\n');
+
+      const blob = new Blob([spec], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'student-finance-spec.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Demo data for chart — monthly spend and a simple linear forecast
+    const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul'];
+    const actual = [8200, 9600, 10500, 9400, 11200, 12400, 13200];
+    // simplistic "prediction" for next 3 months (demo)
+    const predicted = [14000, 14800, 15200];
+
+    const allLabels = labels.concat(['Aug','Sep','Oct']);
+    const allData = actual.concat(predicted);
+
+    const ctx = document.getElementById('predictChart').getContext('2d');
+
+    // create gradient for line
+    const gradient = ctx.createLinearGradient(0,0,0,220);
+    gradient.addColorStop(0, 'rgba(79,70,229,0.9)');
+    gradient.addColorStop(1, 'rgba(6,182,212,0.08)');
+
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: allLabels,
+        datasets: [
+          {
+            label: 'Monthly spend (₹)',
+            data: allData,
+            fill: true,
+            backgroundColor: gradient,
+            borderColor: 'rgba(255,255,255,0.95)',
+            borderWidth: 2,
+            pointRadius: 3,
+            tension: 0.25,
+            pointBackgroundColor: 'white',
+            pointHoverRadius: 5
+          }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return '₹ ' + Number(ctx.parsed.y).toLocaleString();
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: 'rgba(255,255,255,0.85)' },
+            grid: { display: false }
+          },
+          y: {
+            ticks: {
+              color: 'rgba(255,255,255,0.85)',
+              callback: function(val){ return '₹ ' + val; }
+            },
+            grid: {
+              color: 'rgba(255,255,255,0.06)',
+              drawBorder: false
+            }
+          }
+        }
+      }
+    });
+
+    // update stat numbers to reflect demo data
+    const lastActual = actual[actual.length - 1];
+    const nextPred = predicted[predicted.length - 1];
+    const budgetLeft = 20000 - lastActual;
+
+    document.getElementById('spendNow').textContent = '₹' + lastActual.toLocaleString();
+    document.getElementById('predNext').textContent = '₹' + nextPred.toLocaleString();
+    document.getElementById('budgetLeft').textContent = '₹' + budgetLeft.toLocaleString();
+  </script>
+</body>
+</html>
